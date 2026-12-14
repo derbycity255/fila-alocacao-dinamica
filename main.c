@@ -1,109 +1,167 @@
 
-#include <stdio.h>                 // Permite utilizar printf e outras funções de entrada e saída.
-#include <stdlib.h>                // Permite utilizar malloc e free.
+#include <stdio.h>                  // Permite utilizar printf e scanf.
+#include <stdlib.h>                 // Permite utilizar malloc e free.
 
-// Define a estrutura que representa cada elemento da fila.
+// Define a estrutura de cada elemento da fila.
 typedef struct No {
-    int dado;                      // Armazena o valor do elemento.
-    struct No *proximo;             // Guarda o endereço do próximo nó.
-} No;                              // Define No como nome simplificado da estrutura.
+    int dado;                       // Armazena o valor do elemento.
+    struct No *proximo;              // Guarda o endereço do próximo elemento.
+} No;                               // Define No como nome da estrutura.
 
-// Define a estrutura responsável por controlar a fila.
+// Define os ponteiros responsáveis por controlar a fila.
 typedef struct {
-    No *inicio;                    // Aponta para o primeiro elemento da fila.
-    No *fim;                       // Aponta para o último elemento da fila.
-} Fila;                            // Define Fila como nome da estrutura.
+    No *inicio;                     // Aponta para o primeiro elemento.
+    No *fim;                        // Aponta para o último elemento.
+} Fila;                             // Define Fila como nome da estrutura.
 
-// Prepara a fila para começar vazia.
+// Inicializa a fila vazia.
 void inicializarFila(Fila *fila) {
-    fila->inicio = NULL;           // Indica que ainda não existe primeiro elemento.
-    fila->fim = NULL;              // Indica que ainda não existe último elemento.
-}                                  // Finaliza a função de inicialização.
+    fila->inicio = NULL;            // Indica que não existe primeiro elemento.
+    fila->fim = NULL;               // Indica que não existe último elemento.
+}
 
 // Verifica se a fila está vazia.
 int estaVazia(Fila *fila) {
-    return fila->inicio == NULL;   // Retorna 1 se estiver vazia e 0 caso contrário.
-}                                  // Finaliza a função de verificação.
+    return fila->inicio == NULL;    // Retorna 1 se vazia ou 0 se possuir elementos.
+}
 
 // Adiciona um novo elemento no final da fila.
-void enfileirar(Fila *fila, int valor) {
-    No *novo = malloc(sizeof(No)); // Reserva memória para criar um novo nó.
+void adicionarItem(Fila *fila, int valor) {
+    No *novo = malloc(sizeof(No));  // Reserva memória para criar um novo elemento.
 
-    if (novo == NULL) {            // Verifica se a memória foi reservada.
-        printf("Erro de memoria!\n"); // Informa que não foi possível criar o nó.
-        return;                    // Interrompe a inserção.
-    }                              // Finaliza a verificação da alocação.
+    if (novo == NULL) {             // Verifica se a memória foi reservada.
+        printf("\nErro ao reservar memoria!\n"); // Informa o problema.
+        return;                     // Interrompe a função.
+    }
 
-    novo->dado = valor;             // Armazena o valor recebido no novo nó.
-    novo->proximo = NULL;           // O novo nó será o último da fila.
+    novo->dado = valor;             // Armazena o valor informado pelo usuário.
+    novo->proximo = NULL;           // Define o novo elemento como último.
 
-    if (estaVazia(fila)) {          // Verifica se este é o primeiro elemento.
-        fila->inicio = novo;        // O novo nó passa a ser o início da fila.
-    } else {                       // Executa quando a fila já possui elementos.
-        fila->fim->proximo = novo;  // O antigo último nó aponta para o novo.
-    }                              // Finaliza a condição de fila vazia.
+    if (estaVazia(fila)) {          // Verifica se a fila está vazia.
+        fila->inicio = novo;        // O novo elemento será o primeiro.
+    } else {                        // Executa se já existirem elementos.
+        fila->fim->proximo = novo;  // Conecta o antigo último ao novo.
+    }
 
-    fila->fim = novo;               // Atualiza o fim para o novo último elemento.
-}                                  // Finaliza a função de inserção.
+    fila->fim = novo;               // Atualiza o ponteiro do último elemento.
+
+    printf("\nItem %d adicionado!\n", valor); // Confirma a inserção.
+}
 
 // Remove o primeiro elemento da fila.
-int desenfileirar(Fila *fila, int *valorRemovido) {
-    if (estaVazia(fila) || valorRemovido == NULL) { // Verifica se a operação é possível.
-        return 0;                    // Informa que não foi possível remover.
-    }                               // Finaliza a verificação.
+void removerItem(Fila *fila) {
+    if (estaVazia(fila)) {          // Verifica se existem elementos.
+        printf("\nA fila esta vazia!\n"); // Informa que não há itens.
+        return;                     // Interrompe a função.
+    }
 
-    No *temporario = fila->inicio;  // Guarda o endereço do primeiro nó.
-    *valorRemovido = temporario->dado; // Copia o valor que será removido.
-    fila->inicio = temporario->proximo; // O segundo nó passa a ser o primeiro.
-    free(temporario);               // Libera a memória do nó removido.
+    No *temporario = fila->inicio;  // Guarda o endereço do primeiro elemento.
+    int valor = temporario->dado;   // Guarda o valor que será removido.
+
+    fila->inicio = temporario->proximo; // O próximo elemento passa a ser o primeiro.
+
+    free(temporario);               // Libera a memória do elemento removido.
 
     if (fila->inicio == NULL) {     // Verifica se a fila ficou vazia.
-        fila->fim = NULL;            // Atualiza o fim porque não há mais elementos.
-    }                               // Finaliza a verificação.
+        fila->fim = NULL;            // Atualiza também o ponteiro do último.
+    }
 
-    return 1;                       // Informa que a remoção foi realizada.
-}                                  // Finaliza a função de remoção.
+    printf("\nItem %d removido!\n", valor); // Informa qual item foi removido.
+}
 
-// Consulta o primeiro elemento sem removê-lo.
-int consultarInicio(Fila *fila, int *valor) {
-    if (estaVazia(fila) || valor == NULL) { // Verifica se existe um elemento para consultar.
-        return 0;                    // Informa que não foi possível consultar.
-    }                               // Finaliza a verificação.
+// Mostra todos os elementos da fila.
+void listarItens(Fila *fila) {
+    No *atual = fila->inicio;       // Começa a percorrer pelo primeiro elemento.
 
-    *valor = fila->inicio->dado;    // Copia o dado do primeiro nó.
-    return 1;                       // Informa que a consulta foi realizada.
-}                                  // Finaliza a função de consulta.
+    printf("\n========== ITENS DA FILA ==========\n"); // Título da listagem.
 
-// Libera todos os nós que ainda estão na fila.
+    if (estaVazia(fila)) {          // Verifica se a fila está vazia.
+        printf("Nenhum item cadastrado.\n"); // Mostra a mensagem de fila vazia.
+    } else {                        // Executa quando existem elementos.
+        printf("Inicio -> ");       // Identifica o início da fila.
+
+        while (atual != NULL) {     // Percorre todos os elementos.
+            printf("[%d]", atual->dado); // Mostra o valor do elemento.
+
+            atual = atual->proximo; // Avança para o próximo elemento.
+
+            if (atual != NULL) {    // Verifica se ainda existe outro elemento.
+                printf(" -> ");     // Desenha a ligação entre os elementos.
+            }
+        }
+
+        printf(" -> NULL\n");       // Indica o final da fila.
+    }
+
+    printf("===================================\n"); // Fecha a listagem.
+}
+
+// Libera todos os elementos restantes da fila.
 void liberarFila(Fila *fila) {
-    while (!estaVazia(fila)) {      // Repete enquanto existir algum elemento.
-        No *temporario = fila->inicio; // Guarda o endereço do primeiro nó.
+    while (!estaVazia(fila)) {      // Repete enquanto existirem elementos.
+        No *temporario = fila->inicio; // Guarda o primeiro elemento.
         fila->inicio = temporario->proximo; // Avança para o próximo elemento.
-        free(temporario);            // Libera a memória do nó anterior.
-    }                               // Finaliza a repetição.
+        free(temporario);            // Libera a memória do elemento anterior.
+    }
 
-    fila->fim = NULL;                // Garante que o ponteiro fim também fique vazio.
-}                                  // Finaliza a função de liberação.
+    fila->fim = NULL;                // Deixa o ponteiro final vazio.
+}
 
-// Função principal do programa.
+// Executa o programa principal.
 int main() {
-    Fila fila;                      // Declara uma variável do tipo Fila.
-    int valor;                      // Cria uma variável para receber os valores.
+    Fila fila;                      // Cria uma variável para armazenar a fila.
+    int opcao;                      // Armazena a opção escolhida pelo usuário.
+    int valor;                      // Armazena o valor que será adicionado.
 
-    inicializarFila(&fila);         // Inicializa a fila vazia.
+    inicializarFila(&fila);         // Inicializa a fila antes de utilizá-la.
 
-    enfileirar(&fila, 10);          // Adiciona o número 10 na fila.
-    enfileirar(&fila, 20);          // Adiciona o número 20 no final.
-    enfileirar(&fila, 30);          // Adiciona o número 30 no final.
+    do {                            // Repete o menu até o usuário escolher sair.
 
-    if (consultarInicio(&fila, &valor)) { // Verifica se foi possível consultar.
-        printf("Inicio: %d\n", valor);    // Mostra o primeiro elemento.
-    }                               // Finaliza a consulta.
+        listarItens(&fila);         // Mostra os itens antes das opções do menu.
 
-    if (desenfileirar(&fila, &valor)) { // Tenta remover o primeiro elemento.
-        printf("Removido: %d\n", valor); // Mostra o elemento removido.
-    }                               // Finaliza a remoção.
+        printf("\n========== MENU PRINCIPAL ==========\n"); // Apresenta o menu.
+        printf("1 - Adicionar item\n"); // Opção para inserir um elemento.
+        printf("2 - Remover item\n");   // Opção para retirar o primeiro elemento.
+        printf("0 - Sair\n");          // Opção para encerrar o programa.
+        printf("Escolha uma opcao: "); // Solicita a escolha do usuário.
 
-    liberarFila(&fila);             // Libera toda a memória restante.
-    return 0;                       // Finaliza o programa com sucesso.
-}                                  // Finaliza a função principal.
+        if (scanf("%d", &opcao) != 1) { // Verifica se a entrada é um número.
+            printf("\nEntrada invalida!\n"); // Informa o erro.
+            liberarFila(&fila);       // Libera a memória antes de sair.
+            return 1;                 // Encerra o programa com erro.
+        }
+
+        switch (opcao) {             // Analisa a opção escolhida.
+
+            case 1:                  // Executa a opção de adicionar.
+                printf("\nDigite o valor do item: "); // Solicita um valor.
+
+                if (scanf("%d", &valor) != 1) { // Verifica se o valor é válido.
+                    printf("\nValor invalido!\n"); // Informa o erro.
+                    liberarFila(&fila); // Libera a memória utilizada.
+                    return 1;          // Encerra o programa.
+                }
+
+                adicionarItem(&fila, valor); // Adiciona o valor na fila.
+                break;                // Finaliza esta opção.
+
+            case 2:                  // Executa a opção de remover.
+                removerItem(&fila);  // Remove o primeiro elemento.
+                break;                // Finaliza esta opção.
+
+            case 0:                  // Executa a opção de sair.
+                printf("\nEncerrando o programa...\n"); // Informa a saída.
+                break;                // Finaliza esta opção.
+
+            default:                 // Executa quando a opção é inválida.
+                printf("\nOpcao invalida! Tente novamente.\n"); // Mostra o erro.
+        }
+
+    } while (opcao != 0);             // Continua enquanto a opção não for zero.
+
+    liberarFila(&fila);              // Libera a memória antes de encerrar.
+
+    printf("Memoria liberada com sucesso!\n"); // Confirma a limpeza da fila.
+
+    return 0;                        // Encerra o programa corretamente.
+}
